@@ -1,6 +1,8 @@
 using Api.ExceptionHandling;
 using Application;
 using Infrastructure;
+using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,5 +35,12 @@ app.UseAuthorization();
 app.UseExceptionHandler();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var applicationDbContext = services.GetRequiredService<ApplicationDbContext>();
+    await applicationDbContext.Database.MigrateAsync();
+}
 
 app.Run();
