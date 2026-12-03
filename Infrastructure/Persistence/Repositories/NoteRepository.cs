@@ -7,6 +7,8 @@ namespace Infrastructure.Persistence.Repositories;
 public class NoteRepository(ApplicationDbContext context) 
     : INoteRepository
 {
+    
+    // Used AsNoTracking here for performance purposes
     public async Task<IReadOnlyList<Note>> GetAllNotesAsync()
     {
         var notes = await context.Notes.AsNoTracking().ToListAsync();
