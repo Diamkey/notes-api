@@ -33,7 +33,7 @@ public class GetAllNotesTests
             note1,
             note2
         };
-        repositoryMock.GetAllNotesAsync().Returns(notes);
+        repositoryMock.GetAllNotesAsync(CancellationToken.None).Returns(notes);
         var notesDtos = mapper.Map<List<NoteDto>>(notes);
         
         // Act

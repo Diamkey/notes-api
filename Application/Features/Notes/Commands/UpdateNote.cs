@@ -12,12 +12,12 @@ internal sealed class UpdateNoteRequestHandler(INoteRepository repository)
 {
     public async Task Handle(UpdateNoteRequest request, CancellationToken cancellationToken)
     {
-        var note = await repository.GetNoteByIdAsync(request.Id);
+        var note = await repository.GetNoteByIdAsync(request.Id, cancellationToken);
         if (note is null)
             throw new NoteByIdNotFoundException(request.Id);
         
         note.Update(request.Content);
         
-        await repository.UpdateNoteAsync(note);
+        await repository.UpdateNoteAsync(note, cancellationToken);
     }
 }

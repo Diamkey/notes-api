@@ -27,12 +27,13 @@ public sealed class AddNoteTests
         // Arrange
         var content = "Test";
         var request = new AddNoteRequest(content);
-        repositoryMock.AddNoteAsync(Arg.Any<Note>());
+        repositoryMock.AddNoteAsync(Arg.Any<Note>(), CancellationToken.None);
         
         // Act
         await handler.Handle(request, CancellationToken.None);
         
         // Assert
-        await repositoryMock.Received(1).AddNoteAsync(Arg.Is<Note>(n => n.Content == content));
+        await repositoryMock.Received(1)
+            .AddNoteAsync(Arg.Is<Note>(n => n.Content == content), CancellationToken.None);
     }
 }

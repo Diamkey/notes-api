@@ -14,7 +14,7 @@ internal sealed class GetAllNotesRequestHandler(INoteRepository repository, IMap
     public async Task<IReadOnlyList<NoteDto>> Handle(GetAllNotesRequest request, 
         CancellationToken cancellationToken)
     {
-        var notes = await repository.GetAllNotesAsync();
+        var notes = await repository.GetAllNotesAsync(cancellationToken);
         return mapper.Map<IReadOnlyList<NoteDto>>(notes);
     }
 }

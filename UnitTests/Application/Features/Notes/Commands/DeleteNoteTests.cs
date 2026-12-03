@@ -24,15 +24,19 @@ public class DeleteNoteTests
         // Arrange
         var note = Note.Create("test");
         var request = new DeleteNoteRequest(note.Id);
-        repositoryMock.GetNoteByIdAsync(note.Id).Returns(note);
-        repositoryMock.DeleteNoteAsync(note).Returns(Task.CompletedTask);
+        repositoryMock.GetNoteByIdAsync(note.Id, CancellationToken.None)
+            .Returns(note);
+        repositoryMock.DeleteNoteAsync(note, CancellationToken.None)
+            .Returns(Task.CompletedTask);
         
         // Act
         await handler.Handle(request, CancellationToken.None);
         
         // Assert
-        await repositoryMock.Received(1).GetNoteByIdAsync(note.Id);
-        await repositoryMock.Received(1).DeleteNoteAsync(note);
+        await repositoryMock.Received(1)
+            .GetNoteByIdAsync(note.Id, CancellationToken.None);
+        await repositoryMock.Received(1)
+            .DeleteNoteAsync(note, CancellationToken.None);
     }
 
     [Fact]
@@ -41,7 +45,8 @@ public class DeleteNoteTests
         // Arrange
         var id = Guid.NewGuid();
         var request = new DeleteNoteRequest(id);
-        repositoryMock.GetNoteByIdAsync(id).Returns(Task.FromResult<Note?>(null));
+        repositoryMock.GetNoteByIdAsync(id, CancellationToken.None)
+            .Returns(Task.FromResult<Note?>(null));
         
         // Act
         var act = async () => await handler.Handle(request, CancellationToken.None);

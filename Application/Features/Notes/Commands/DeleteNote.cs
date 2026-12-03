@@ -12,10 +12,10 @@ internal sealed class DeleteNoteRequestHandler(INoteRepository repository)
 {
     public async Task Handle(DeleteNoteRequest request, CancellationToken cancellationToken)
     {
-        var note = await repository.GetNoteByIdAsync(request.Id);
+        var note = await repository.GetNoteByIdAsync(request.Id, cancellationToken);
         if (note is null)
             throw new NoteByIdNotFoundException(request.Id);
         
-        await repository.DeleteNoteAsync(note);
+        await repository.DeleteNoteAsync(note, cancellationToken);
     }
 }

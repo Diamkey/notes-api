@@ -14,6 +14,6 @@ internal sealed class AddNoteRequestHandler(INoteRepository repository)
     public async Task Handle(AddNoteRequest request, CancellationToken cancellationToken)
     {
         var note = Note.Create(request.Content);
-        await repository.AddNoteAsync(note);
+        await repository.AddNoteAsync(note,  cancellationToken);
     }
 }
