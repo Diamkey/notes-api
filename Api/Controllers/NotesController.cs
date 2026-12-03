@@ -1,4 +1,5 @@
-﻿using Application.Features.Notes.Commands;
+﻿using Api.DTOs;
+using Application.Features.Notes.Commands;
 using Application.Features.Notes.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -20,19 +21,21 @@ public class NotesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> AddNote([FromBody] AddNoteRequest request)
     {
         await mediator.Send(request);
-        return Ok();
+        return Created();
     }
 
-    [HttpPut]
-    public async Task<IActionResult> UpdateNote([FromBody] UpdateNoteRequest request)
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> UpdateNote(Guid id, [FromBody] UpdateNoteDto dto)
     {
+        var request = new UpdateNoteRequest(id, dto.Content);
         await mediator.Send(request);
         return NoContent();
     }
     
-    [HttpDelete]
-    public async Task<IActionResult> DeleteNote([FromBody] DeleteNoteRequest request)
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteNote(Guid id)
     {
+        var request = new DeleteNoteRequest(id);
         await mediator.Send(request);
         return NoContent();
     }

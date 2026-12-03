@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Api.DTOs;
 using Application.DTOs;
 using Application.Features.Notes.Commands;
 using FluentAssertions;
@@ -42,7 +43,7 @@ public class NotesApiTests
         var response = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
         
         // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
         
         var getResponse = await _client.GetAsync(_notesApiPath);
         getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -78,17 +79,17 @@ public class NotesApiTests
         // Arrange
         var addNoteRequest = new AddNoteRequest("initial content");
         var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
-        addResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         
         var getResponseInitial =  await _client.GetAsync(_notesApiPath);
         var notesInitial = await getResponseInitial.Content.ReadFromJsonAsync<IReadOnlyList<NoteDto>>();
         var id =  notesInitial[0].Id;
         
         var updatedContent = "updated content";
-        var updateNoteRequest = new UpdateNoteRequest(id, updatedContent);
+        var updateNoteDto = new UpdateNoteDto(updatedContent);
         
         // Act
-        var response = await _client.PutAsJsonAsync(_notesApiPath, updateNoteRequest);
+        var response = await _client.PutAsJsonAsync($"{_notesApiPath}/{id}", updateNoteDto);
         
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -109,17 +110,17 @@ public class NotesApiTests
         var initialContent = "initial content";
         var addNoteRequest = new AddNoteRequest(initialContent);
         var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
-        addResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         
         var getResponseInitial =  await _client.GetAsync(_notesApiPath);
         var notesInitial = await getResponseInitial.Content.ReadFromJsonAsync<IReadOnlyList<NoteDto>>();
         var id =  notesInitial[0].Id;
         
         var invalidContent = string.Empty;
-        var updateNoteRequest = new UpdateNoteRequest(id, invalidContent);
+        var updateNoteDto = new UpdateNoteDto(invalidContent);
         
         // Act
-        var response = await _client.PutAsJsonAsync(_notesApiPath, updateNoteRequest);
+        var response = await _client.PutAsJsonAsync($"{_notesApiPath}/{id}", updateNoteDto);
         
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -131,5 +132,30 @@ public class NotesApiTests
         notesAfter.Should().NotBeNull();
         notesAfter.Count.Should().Be(1);
         notesAfter[0].Content.Should().Be(initialContent);
+    }
+
+    [Fact]
+    public async Task DeleteNote_WithValidId_ShouldDeleteNote()
+    {
+        // Arrange
+        var initialContent = "initial content";
+        var addNoteRequest = new AddNoteRequest(initialContent);
+        var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
+        addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        
+        var getResponseInitial =  await _client.GetAsync(_notesApiPath);
+        var notesInitial = await getResponseInitial.Content.ReadFromJsonAsync<IReadOnlyList<NoteDto>>();
+        var id =  notesInitial[0].Id;
+        
+        // Act
+        var response = await _client.DeleteAsync($"{_notesApiPath}/{id}");
+        
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        
+        var getResponse = await _client.GetAsync(_notesApiPath);
+        getResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var notes = await getResponse.Content.ReadFromJsonAsync<IReadOnlyList<NoteDto>>();
+        notes.Should().BeEmpty();
     }
 }
