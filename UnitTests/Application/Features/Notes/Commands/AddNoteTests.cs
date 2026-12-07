@@ -12,13 +12,13 @@ namespace UnitTests.Application.Features.Notes.Commands;
 
 public sealed class AddNoteTests
 {
-    private readonly INoteRepository repositoryMock;
-    private readonly AddNoteRequestHandler handler;
+    private readonly INoteRepository _repositoryMock;
+    private readonly AddNoteRequestHandler _handler;
 
     public AddNoteTests()
     {
-        repositoryMock = Substitute.For<INoteRepository>();
-        handler = new AddNoteRequestHandler(repositoryMock);
+        _repositoryMock = Substitute.For<INoteRepository>();
+        _handler = new AddNoteRequestHandler(_repositoryMock);
     }
 
     [Fact]
@@ -27,13 +27,13 @@ public sealed class AddNoteTests
         // Arrange
         var content = "Test";
         var request = new AddNoteRequest(content);
-        repositoryMock.AddNoteAsync(Arg.Any<Note>(), CancellationToken.None);
+        _repositoryMock.AddNoteAsync(Arg.Any<Note>(), CancellationToken.None);
         
         // Act
-        await handler.Handle(request, CancellationToken.None);
+        await _handler.Handle(request, CancellationToken.None);
         
         // Assert
-        await repositoryMock.Received(1)
+        await _repositoryMock.Received(1)
             .AddNoteAsync(Arg.Is<Note>(n => n.Content == content), CancellationToken.None);
     }
 }

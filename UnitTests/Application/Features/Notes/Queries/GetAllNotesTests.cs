@@ -11,15 +11,15 @@ namespace UnitTests.Application.Features.Notes.Queries;
 
 public class GetAllNotesTests
 {
-    private readonly INoteRepository repositoryMock;
-    private readonly IMapper mapper;
-    private readonly GetAllNotesRequestHandler handler;
+    private readonly INoteRepository _repositoryMock;
+    private readonly IMapper _mapper;
+    private readonly GetAllNotesRequestHandler _handler;
 
     public GetAllNotesTests()
     {
-        repositoryMock = Substitute.For<INoteRepository>();
-        mapper = MapperFactory.Create();
-        handler = new GetAllNotesRequestHandler(repositoryMock, mapper);
+        _repositoryMock = Substitute.For<INoteRepository>();
+        _mapper = MapperFactory.Create();
+        _handler = new GetAllNotesRequestHandler(_repositoryMock, _mapper);
     }
 
     [Fact]
@@ -33,11 +33,11 @@ public class GetAllNotesTests
             note1,
             note2
         };
-        repositoryMock.GetAllNotesAsync(CancellationToken.None).Returns(notes);
-        var notesDtos = mapper.Map<List<NoteDto>>(notes);
+        _repositoryMock.GetAllNotesAsync(CancellationToken.None).Returns(notes);
+        var notesDtos = _mapper.Map<List<NoteDto>>(notes);
         
         // Act
-        var result = await handler.Handle(new GetAllNotesRequest(), CancellationToken.None);
+        var result = await _handler.Handle(new GetAllNotesRequest(), CancellationToken.None);
         
         // Assert
         result.Should().HaveCount(2);
