@@ -16,6 +16,8 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
         {
             DomainException => ("Domain validation exception.", StatusCodes.Status400BadRequest),
             NotFoundException => ("Not found.", StatusCodes.Status404NotFound),
+            InvalidUsernameOrPasswordException => ("Invalid username or password.", StatusCodes.Status401Unauthorized),
+            Application.Exceptions.ApplicationException => ("Application exception.", StatusCodes.Status400BadRequest),
             _ => ("An error occured.", StatusCodes.Status500InternalServerError)
         };
 
