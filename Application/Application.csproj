@@ -13,6 +13,7 @@
     <ItemGroup>
       <PackageReference Include="AutoMapper" Version="17.0.0" />
       <PackageReference Include="MediatR" Version="15.0.0" />
+      <PackageReference Include="OpenIddict.Server.AspNetCore" Version="8.0.0-preview.8.3250" />
     </ItemGroup>
     
         <ItemGroup>
