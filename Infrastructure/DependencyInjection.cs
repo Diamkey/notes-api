@@ -22,6 +22,8 @@ public static class DependencyInjection
             options.UseOpenIddict();
         });
 
+        services.ConfigureOpenIddict();
+
         services.AddScoped<IPasswordHasher, BcPasswordHasher>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<INoteRepository, NoteRepository>();
