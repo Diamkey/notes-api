@@ -23,7 +23,7 @@ internal sealed class GetTokenRequestHandler(
         CancellationToken cancellationToken)
     {
         var user = await repository.FindByUsernameAsync(request.Username);
-        if (user is null || passwordHasher.Verify(user.PasswordHash, request.Password) is not true)
+        if (user is null || passwordHasher.Verify(request.Password, user.PasswordHash) is not true)
             throw new InvalidUsernameOrPasswordException();
 
         return user;

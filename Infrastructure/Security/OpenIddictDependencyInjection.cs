@@ -10,6 +10,13 @@ public static class OpenIddictDependencyInjection
 {
     public static IServiceCollection ConfigureOpenIddict(this IServiceCollection services)
     {
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+        });
+        services.AddAuthorization();
+        
         services.AddOpenIddict()
             .AddCore(options =>
             {
@@ -35,6 +42,8 @@ public static class OpenIddictDependencyInjection
                 options.UseLocalServer();
                 options.UseAspNetCore();
             });
+
+        services.AddHostedService<OpenIddictClientSeeder>();
 
         return services;
     }
