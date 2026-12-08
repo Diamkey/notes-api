@@ -9,7 +9,7 @@ public class Note
     private Note() { }
 
     /// <summary>
-    /// Create a new note
+    /// Creates a new note
     /// </summary>
     /// <param name="id"></param>
     /// <param name="content"></param>
@@ -31,11 +31,11 @@ public class Note
     // Trims content and checks whether it is empty
     public static Note Create(string content, TimeProvider? timeProvider = null)
     {
-        Guid id = Guid.NewGuid();
-        
         content = content.Trim();
         if (content == string.Empty)
             throw new NoteContentEmptyException();
+        
+        Guid id = Guid.NewGuid();
 
         DateTimeOffset createdAt = timeProvider?.GetUtcNow() ?? DateTimeOffset.UtcNow;
 

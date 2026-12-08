@@ -1,13 +1,13 @@
 ﻿namespace Domain.Exceptions;
 
-public abstract class DomainException : Exception
-{
-    public DomainException(string message) 
-        : base(message) { }
-}
+public abstract class DomainException(string message) 
+    : Exception(message);
 
-public class NoteContentEmptyException : DomainException
-{
-    public NoteContentEmptyException()
-        : base("Note content is empty.") { }
-}
+public class ArgumentEmptyException(string argumentName) 
+    : DomainException($"{argumentName} cannot be empty.");
+
+public class NoteContentEmptyException() 
+    : ArgumentEmptyException("Note content");
+
+public class UserUsernameEmptyException()
+    : ArgumentEmptyException("User username");
