@@ -25,4 +25,9 @@
       <ProjectReference Include="..\Domain\Domain.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Application\Features\Users\Commands\" />
+      <Folder Include="Application\Features\Users\Queries\" />
+    </ItemGroup>
+
 </Project>

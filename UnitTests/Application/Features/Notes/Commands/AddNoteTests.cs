@@ -27,7 +27,8 @@ public sealed class AddNoteTests
         // Arrange
         var content = "Test";
         var request = new AddNoteRequest(content);
-        _repositoryMock.AddNoteAsync(Arg.Any<Note>(), CancellationToken.None);
+        _repositoryMock.AddNoteAsync(Arg.Any<Note>(), CancellationToken.None)
+            .Returns(Task.CompletedTask);
         
         // Act
         await _handler.Handle(request, CancellationToken.None);
