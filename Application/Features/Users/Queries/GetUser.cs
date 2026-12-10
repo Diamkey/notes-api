@@ -13,7 +13,7 @@ namespace Application.Features.Users.Queries;
 public record GetUserRequest(string Username, string Password)
     : IRequest<User>;
     
-internal sealed class GetTokenRequestHandler(
+internal sealed class GetUserRequestHandler(
     IUserRepository repository,
     IPasswordHasher passwordHasher)
     : IRequestHandler<GetUserRequest, User>
