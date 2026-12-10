@@ -18,7 +18,8 @@ internal sealed class RegisterUserRequestHandler(
         RegisterUserRequest request, 
         CancellationToken cancellationToken)
     {
-        var existingUser = await repository.FindByUsernameAsync(request.Username);
+        var existingUser = 
+            await repository.FindByUsernameAsync(request.Username, cancellationToken);
         if (existingUser is not null)
             throw new UsernameAlreadyExistsException();
         
@@ -27,7 +28,7 @@ internal sealed class RegisterUserRequestHandler(
         var passwordHash = passwordHasher.Hash(request.Password);
 
         var user = User.Create(request.Username, passwordHash);
-        await repository.AddAsync(user);
+        await repository.AddAsync(user, cancellationToken);
     }
 }
     
