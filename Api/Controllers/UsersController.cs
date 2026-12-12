@@ -14,8 +14,14 @@ namespace Api.Controllers;
 public class UsersController(IMediator mediator) 
     : ControllerBase
 {
+    /// <summary>
+    /// Registers a new user.
+    /// </summary>
+    /// <param name="request">Contains username and password</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [Route("/register")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> Register(
         [FromBody] RegisterUserRequest request,
         CancellationToken cancellationToken)
@@ -24,6 +30,11 @@ public class UsersController(IMediator mediator)
         return Created();
     }
 
+    /// <summary>
+    /// Returns JsonWebToken for the user
+    /// </summary>
+    /// <param name="request">Contains username and password</param>
+    /// <param name="cancellationToken"></param>
     [HttpPost]
     [Route("/connect/token")]
     public async Task<IActionResult> GetToken(
