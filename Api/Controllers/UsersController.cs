@@ -26,17 +26,17 @@ public class UsersController(IMediator mediator)
 
     [HttpPost]
     [Route("/connect/token")]
-    public async Task<IActionResult> GetToken(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetToken(
+        [FromBody] GetUserRequest request,
+        CancellationToken cancellationToken)
     {
-        var request = HttpContext.GetOpenIddictServerRequest()
+        var openIddictServerRequest = HttpContext.GetOpenIddictServerRequest()
             ?? throw new InvalidOperationException("Invalid OpenIddict request context.");
 
-        if (request.IsPasswordGrantType() is false)
+        if (openIddictServerRequest.IsPasswordGrantType() is false)
             throw new InvalidOperationException("Invalid grant type.");
 
-        //////////////////////////--------------------//////////////////////////////
-        var getUserRequest = new GetUserRequest(request.Username, request.Password);
-        var user = await mediator.Send(getUserRequest, cancellationToken);
+        var user = await mediator.Send(request, cancellationToken);
 
         var claims = new List<Claim>
         {
@@ -56,11 +56,10 @@ public class UsersController(IMediator mediator)
     [Authorize]
     [HttpGet]
     [Route("greeting")]
-    public IActionResult SecuredEndpoint()
+    public IActionResult Greeting()
     {
-        //var username = HttpContext.User.Identity?.Name
-        //    ?? throw new InvalidOperationException("Invalid identity context.");
-        var id = User.FindFirstValue(Claims.Subject);
+        var id = User.FindFirstValue(Claims.Subject)
+            ?? throw new InvalidOperationException("Invalid token (could not find 'sub' claim).");
         return Ok($"Hi, {id}!");
     }
 }
