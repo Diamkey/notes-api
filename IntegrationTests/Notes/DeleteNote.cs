@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Api.ApiRequests;
 using Application.DTOs;
 using Application.Features.Notes.Commands;
 using FluentAssertions;
@@ -7,7 +8,7 @@ namespace IntegrationTests.Notes;
 
 public class DeleteNote : NotesApiTestsBase
 {
-    public DeleteNote(IntegrationTestsWebApplicationFactory factory) 
+    public DeleteNote(NotesWebApplicationFactory factory) 
         : base(factory) { }
     
     [Fact]
@@ -15,8 +16,8 @@ public class DeleteNote : NotesApiTestsBase
     {
         // Arrange
         var initialContent = "initial content";
-        var addNoteRequest = new AddNoteRequest(initialContent);
-        var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
+        var addNoteApiRequest = new AddNoteApiRequest(initialContent);
+        var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteApiRequest);
         addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         
         var getResponseInitial =  await _client.GetAsync(_notesApiPath);

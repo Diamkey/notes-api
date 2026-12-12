@@ -23,7 +23,7 @@ public class IntegrationTestsWebApplicationFactory
     public readonly string TestClientId = "integration_tests_client_id";
     public readonly string TestClientSecret = "integration_tests_client_secret";
 
-    public async Task InitializeAsync()
+    public virtual async Task InitializeAsync()
     {
         await _dbContainer.StartAsync();
 

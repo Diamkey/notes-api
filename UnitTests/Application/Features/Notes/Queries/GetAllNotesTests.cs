@@ -26,19 +26,21 @@ public class GetAllNotesTests
     public async Task Handle_WithValidRequest_ShouldReturnAllNotes()
     {
         // Arrange
-        var note1 = Note.Create("test1");
-        var note2 = Note.Create("test2");
+        var userId = Guid.NewGuid();
+        var note1 = Note.Create(userId, "test1");
+        var note2 = Note.Create(userId, "test2");
         var notes = new List<Note>()
         {
             note1,
             note2
         };
-        _repositoryMock.GetAllNotesAsync(CancellationToken.None)
+        _repositoryMock.GetAllNotesAsync(userId, CancellationToken.None)
             .Returns(notes);
         var notesDtos = _mapper.Map<List<NoteDto>>(notes);
+        var request = new GetAllNotesRequest(userId);
         
         // Act
-        var result = await _handler.Handle(new GetAllNotesRequest(), CancellationToken.None);
+        var result = await _handler.Handle(request, CancellationToken.None);
         
         // Assert
         result.Should().HaveCount(2);

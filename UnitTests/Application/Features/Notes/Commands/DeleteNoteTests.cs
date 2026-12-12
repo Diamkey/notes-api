@@ -22,9 +22,10 @@ public class DeleteNoteTests
     public async Task Handle_WithValidId_ShouldDeleteNote()
     {
         // Arrange
-        var note = Note.Create("test");
-        var request = new DeleteNoteRequest(note.Id);
-        _repositoryMock.GetNoteByIdAsync(note.Id, CancellationToken.None)
+        var userId = Guid.NewGuid();
+        var note = Note.Create(userId, "test");
+        var request = new DeleteNoteRequest(note.Id, userId);
+        _repositoryMock.GetNoteByIdAsync(note.Id, userId, CancellationToken.None)
             .Returns(note);
         _repositoryMock.DeleteNoteAsync(note, CancellationToken.None)
             .Returns(Task.CompletedTask);
@@ -34,7 +35,7 @@ public class DeleteNoteTests
         
         // Assert
         await _repositoryMock.Received(1)
-            .GetNoteByIdAsync(note.Id, CancellationToken.None);
+            .GetNoteByIdAsync(note.Id, userId, CancellationToken.None);
         await _repositoryMock.Received(1)
             .DeleteNoteAsync(note, CancellationToken.None);
     }
@@ -44,8 +45,9 @@ public class DeleteNoteTests
     {
         // Arrange
         var id = Guid.NewGuid();
-        var request = new DeleteNoteRequest(id);
-        _repositoryMock.GetNoteByIdAsync(id, CancellationToken.None)
+        var userId = Guid.NewGuid();
+        var request = new DeleteNoteRequest(id, userId);
+        _repositoryMock.GetNoteByIdAsync(id, userId, CancellationToken.None)
             .Returns(Task.FromResult<Note?>(null));
         
         // Act

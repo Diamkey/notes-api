@@ -12,9 +12,10 @@ public class NoteTests
         {
             // Arrange
             var content = "Test note content";
+            var userId = Guid.NewGuid();
             
             // Act
-            var note = Note.Create(content);
+            var note = Note.Create(userId, content);
             
             // Assert
             note.Should().NotBeNull();
@@ -28,9 +29,10 @@ public class NoteTests
         {
             // Arrange
             var content = "  Test note content  ";
+            var userId = Guid.NewGuid();
 
             // Act
-            var note = Note.Create(content);
+            var note = Note.Create(userId, content);
 
             // Assert
             note.Content.Should().Be("Test note content");
@@ -42,8 +44,10 @@ public class NoteTests
         public void Create_WithEmptyOrWhitespaceContent_ShouldThrowNoteContentEmptyException(string content)
         {
             // Arrange
+            var userId = Guid.NewGuid();
+            
             // Act
-            var act = () => Note.Create(content);
+            var act = () => Note.Create(userId, content);
             
             // Assert
             act.Should().Throw<NoteContentEmptyException>();
@@ -56,9 +60,10 @@ public class NoteTests
             var content = "Test note content";
             var fixedTime = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
             var timeProvider = new FakeTimeProvider(fixedTime);
+            var userId = Guid.NewGuid();
             
             // Act
-            var note = Note.Create(content, timeProvider);
+            var note = Note.Create(userId, content, timeProvider);
             
             // Assert
             note.CreatedAt.Should().BeCloseTo(fixedTime, TimeSpan.FromSeconds(1));
@@ -68,7 +73,8 @@ public class NoteTests
         public void Update_WithValidContent_ShouldUpdateNote()
         {
             // Arrange
-            var note = Note.Create("content");
+            var userId = Guid.NewGuid();
+            var note = Note.Create(userId, "content");
             var updatedContent = "Updated content";
             
             // Act
@@ -83,7 +89,8 @@ public class NoteTests
         public void Update_WithWhitespaceContent_ShouldUpdateNoteWithTrimmedContent()
         {
             // Arrange
-            var note = Note.Create("content");
+            var userId = Guid.NewGuid();
+            var note = Note.Create(userId, "content");
             
             // Act
             note.Update("  updated content  ");
@@ -98,7 +105,8 @@ public class NoteTests
         public void Update_WithEmptyOrWhitespaceContent_ShouldThrowNoteContentEmptyException(string content)
         {
             // Arrange
-            var note = Note.Create("content");
+            var userId = Guid.NewGuid();
+            var note = Note.Create(userId, "content");
             
             // Act
             var act = () => note.Update(content);
@@ -111,7 +119,8 @@ public class NoteTests
         public void Update_WithTimeProvider_ShouldUpdateNoteWithTimeProvider()
         {
             // Arrange
-            var note = Note.Create("content");
+            var userId = Guid.NewGuid();
+            var note = Note.Create(userId, "content");
             var fixedTime = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
             var timeProvider = new FakeTimeProvider(fixedTime);
             

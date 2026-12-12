@@ -9,15 +9,19 @@ public class NoteRepository(ApplicationDbContext context)
 {
     
     // Used AsNoTracking here for performance purposes
-    public async Task<IReadOnlyList<Note>> GetAllNotesAsync(CancellationToken cancelationToken)
+    public async Task<IReadOnlyList<Note>> GetAllNotesAsync(Guid userId, CancellationToken cancelationToken)
     {
-        var notes = await context.Notes.AsNoTracking().ToListAsync(cancelationToken);
+        var notes = await context.Notes
+            .AsNoTracking()
+            .Where(n => n.UserId == userId)
+            .ToListAsync(cancelationToken);
         return notes;
     }
 
-    public async Task<Note?> GetNoteByIdAsync(Guid id, CancellationToken cancelationToken)
+    public async Task<Note?> GetNoteByIdAsync(Guid id, Guid userId, CancellationToken cancelationToken)
     {
-        var note = await context.Notes.FirstOrDefaultAsync(note => note.Id == id,  cancelationToken);
+        var note = await context.Notes.FirstOrDefaultAsync(note => 
+            note.Id == id && note.UserId == userId, cancelationToken);
         return note;
     }
 

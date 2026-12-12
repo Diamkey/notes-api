@@ -1,16 +1,24 @@
-﻿using Api.DTOs;
+﻿using System.Security.Claims;
+using Api.ApiRequests;
 using Application.DTOs;
 using Application.Features.Notes.Commands;
 using Application.Features.Notes.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenIddict.Abstractions;
 
 namespace Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Authorize]
 public class NotesController(IMediator mediator) : ControllerBase
 {
+    private Guid UserId => Guid.Parse(
+        User.FindFirstValue(OpenIddictConstants.Claims.Subject)
+        ?? throw new InvalidOperationException("Invalid token: missing subject claim."));
+    
     /// <summary>
     /// Returns a list of all notes
     /// </summary>
@@ -21,7 +29,8 @@ public class NotesController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<NoteDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllNotes(CancellationToken cancellationToken)
     {
-        var notes = await mediator.Send(new GetAllNotesRequest(), cancellationToken);
+        var request = new GetAllNotesRequest(UserId);
+        var notes = await mediator.Send(request, cancellationToken);
         return Ok(notes);
     }
 
@@ -36,9 +45,10 @@ public class NotesController(IMediator mediator) : ControllerBase
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> AddNote([FromBody] AddNoteRequest request, 
+    public async Task<IActionResult> AddNote([FromBody] AddNoteApiRequest apiRequest, 
         CancellationToken cancellationToken)
     {
+        var request = new AddNoteRequest(UserId, apiRequest.Content);
         await mediator.Send(request, cancellationToken);
         return Created();
     }
@@ -57,10 +67,10 @@ public class NotesController(IMediator mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateNote(Guid id, [FromBody] UpdateNoteDto dto,
+    public async Task<IActionResult> UpdateNote(Guid id, [FromBody] UpdateNoteApiRequest apiRequest,
         CancellationToken cancellationToken)
     {
-        var request = new UpdateNoteRequest(id, dto.Content);
+        var request = new UpdateNoteRequest(id, UserId, apiRequest.Content);
         await mediator.Send(request, cancellationToken);
         return NoContent();
     }
@@ -79,7 +89,7 @@ public class NotesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> DeleteNote(Guid id, CancellationToken cancellationToken)
 
     {
-        var request = new DeleteNoteRequest(id);
+        var request = new DeleteNoteRequest(id, UserId);
         await mediator.Send(request, cancellationToken);
         return NoContent();
     }

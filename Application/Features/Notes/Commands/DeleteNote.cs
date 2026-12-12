@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Application.Features.Notes.Commands;
 
-public record DeleteNoteRequest(Guid Id)
+public record DeleteNoteRequest(Guid Id, Guid UserId)
     : IRequest;
     
 internal sealed class DeleteNoteRequestHandler(INoteRepository repository)
@@ -12,7 +12,8 @@ internal sealed class DeleteNoteRequestHandler(INoteRepository repository)
 {
     public async Task Handle(DeleteNoteRequest request, CancellationToken cancellationToken)
     {
-        var note = await repository.GetNoteByIdAsync(request.Id, cancellationToken);
+        var note = await repository
+            .GetNoteByIdAsync(request.Id, request.UserId, cancellationToken);
         if (note is null)
             throw new NoteByIdNotFoundException(request.Id);
         

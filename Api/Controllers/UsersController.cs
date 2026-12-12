@@ -37,6 +37,7 @@ public class UsersController(IMediator mediator)
     /// <param name="cancellationToken"></param>
     [HttpPost]
     [Route("/connect/token")]
+    [Consumes("application/x-www-form-urlencoded")]
     public async Task<IActionResult> GetToken(
         [FromBody] GetUserRequest request,
         CancellationToken cancellationToken)

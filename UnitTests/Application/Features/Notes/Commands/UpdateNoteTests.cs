@@ -22,10 +22,11 @@ public class UpdateNoteTests
     public async Task Handle_WithValidIdAndContent_ShouldUpdateNote()
     {
         // Arrange
-        var note = Note.Create("initial content");
+        var userId = Guid.NewGuid();
+        var note = Note.Create(userId, "initial content");
         var updatedContent = "updated content";
-        var request = new UpdateNoteRequest(note.Id,  updatedContent);
-        _repositoryMock.GetNoteByIdAsync(note.Id, CancellationToken.None)
+        var request = new UpdateNoteRequest(note.Id, userId, updatedContent);
+        _repositoryMock.GetNoteByIdAsync(note.Id, userId, CancellationToken.None)
             .Returns(note);
         _repositoryMock.UpdateNoteAsync(Arg.Any<Note>(), CancellationToken.None)
             .Returns(Task.CompletedTask);
@@ -34,7 +35,7 @@ public class UpdateNoteTests
         await _handler.Handle(request, CancellationToken.None);
         
         // Assert
-        _repositoryMock.Received(1).GetNoteByIdAsync(note.Id, CancellationToken.None);
+        _repositoryMock.Received(1).GetNoteByIdAsync(note.Id, userId, CancellationToken.None);
         _repositoryMock.Received(1).
             UpdateNoteAsync(Arg.Is<Note>(n => n.Content == updatedContent), 
                 CancellationToken.None);
@@ -44,8 +45,10 @@ public class UpdateNoteTests
     public async Task Handle_WithInvalidId_ShouldThrowNoteByIdNotFoundException()
     {
         // Arrange
-        var request = new UpdateNoteRequest(Guid.NewGuid(), "content");
-        _repositoryMock.GetNoteByIdAsync(Arg.Any<Guid>(), CancellationToken.None)
+        var id = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var request = new UpdateNoteRequest(id, userId, "content");
+        _repositoryMock.GetNoteByIdAsync(Arg.Any<Guid>(), Arg.Any<Guid>(), CancellationToken.None)
             .Returns((Note?)null);
         
         // Act

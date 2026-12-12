@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Application.Features.Notes.Queries;
 
-public record GetAllNotesRequest 
+public record GetAllNotesRequest(Guid UserId)
     : IRequest<IReadOnlyList<NoteDto>>;
     
 internal sealed class GetAllNotesRequestHandler(INoteRepository repository, IMapper mapper)
@@ -14,7 +14,7 @@ internal sealed class GetAllNotesRequestHandler(INoteRepository repository, IMap
     public async Task<IReadOnlyList<NoteDto>> Handle(GetAllNotesRequest request, 
         CancellationToken cancellationToken)
     {
-        var notes = await repository.GetAllNotesAsync(cancellationToken);
+        var notes = await repository.GetAllNotesAsync(request.UserId, cancellationToken);
         return mapper.Map<IReadOnlyList<NoteDto>>(notes);
     }
 }

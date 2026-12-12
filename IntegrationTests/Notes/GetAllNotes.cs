@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Api.ApiRequests;
 using Application.DTOs;
 using Application.Features.Notes.Commands;
 using FluentAssertions;
@@ -7,7 +8,7 @@ namespace IntegrationTests.Notes;
 
 public class GetAllNotes : NotesApiTestsBase
 {
-    public GetAllNotes(IntegrationTestsWebApplicationFactory factory) 
+    public GetAllNotes(NotesWebApplicationFactory factory) 
         : base(factory) { }
 
     [Fact]
@@ -15,13 +16,13 @@ public class GetAllNotes : NotesApiTestsBase
     {
         // Arrange
         var content1 = "content1";
-        var request1 = new AddNoteRequest(content1);
+        var request1 = new AddNoteApiRequest(content1);
         var addReponse1 = await _client
             .PostAsJsonAsync(_notesApiPath, request1);
         addReponse1.StatusCode.Should().Be(HttpStatusCode.Created);
         
         var content2 = "content2";
-        var request2 = new AddNoteRequest(content2);
+        var request2 = new AddNoteApiRequest(content2);
         var addReponse2 = await _client
             .PostAsJsonAsync(_notesApiPath, request2);
         addReponse2.StatusCode.Should().Be(HttpStatusCode.Created);

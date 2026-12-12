@@ -12,34 +12,37 @@ public class Note
     /// Creates a new note
     /// </summary>
     /// <param name="id"></param>
+    /// <param name="userId"></param>
     /// <param name="content"></param>
     /// <param name="createdAt"></param>
-    private Note(Guid id, string content, DateTimeOffset createdAt)
+    private Note(Guid id, Guid userId, string content, DateTimeOffset createdAt)
     {
         Id = id;
+        UserId = userId;
         Content = content;
         CreatedAt = createdAt;
         UpdatedAt = null;
     }
     
     public Guid Id { get; private set; }
+    public Guid UserId { get; private set; }
     public string Content { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
     // Fabric method to create a new instance of class Note
     // Trims content and checks whether it is empty
-    public static Note Create(string content, TimeProvider? timeProvider = null)
+    public static Note Create(Guid userId, string content, TimeProvider? timeProvider = null)
     {
+        var id = Guid.NewGuid();
+        
         content = content.Trim();
         if (content == string.Empty)
             throw new NoteContentEmptyException();
-        
-        Guid id = Guid.NewGuid();
 
         DateTimeOffset createdAt = timeProvider?.GetUtcNow() ?? DateTimeOffset.UtcNow;
 
-        return new Note(id, content, createdAt);
+        return new Note(id, userId, content, createdAt);
     }
 
     // Updates content of the note

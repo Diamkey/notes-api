@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Application.Features.Notes.Commands;
 
-public record UpdateNoteRequest(Guid Id, string Content)
+public record UpdateNoteRequest(Guid Id, Guid UserId, string Content)
     : IRequest;
     
 internal sealed class UpdateNoteRequestHandler(INoteRepository repository)
@@ -12,7 +12,7 @@ internal sealed class UpdateNoteRequestHandler(INoteRepository repository)
 {
     public async Task Handle(UpdateNoteRequest request, CancellationToken cancellationToken)
     {
-        var note = await repository.GetNoteByIdAsync(request.Id, cancellationToken);
+        var note = await repository.GetNoteByIdAsync(request.Id, request.UserId, cancellationToken);
         if (note is null)
             throw new NoteByIdNotFoundException(request.Id);
         

@@ -1,6 +1,7 @@
 using Api.ExceptionHandling;
 using Application;
 using Infrastructure;
+using Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);

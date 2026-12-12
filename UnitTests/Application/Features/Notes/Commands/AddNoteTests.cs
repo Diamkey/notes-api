@@ -25,8 +25,9 @@ public sealed class AddNoteTests
     public async Task Handle_WithValidContent_ShouldAddNote()
     {
         // Arrange
+        var userId = Guid.NewGuid();
         var content = "Test";
-        var request = new AddNoteRequest(content);
+        var request = new AddNoteRequest(userId, content);
         _repositoryMock.AddNoteAsync(Arg.Any<Note>(), CancellationToken.None)
             .Returns(Task.CompletedTask);
         

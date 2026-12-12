@@ -1,5 +1,5 @@
 ﻿using System.Net;
-using Api.DTOs;
+using Api.ApiRequests;
 using Application.DTOs;
 using Application.Features.Notes.Commands;
 using FluentAssertions;
@@ -8,15 +8,15 @@ namespace IntegrationTests.Notes;
 
 public class UpdateNote : NotesApiTestsBase
 {
-    public UpdateNote(IntegrationTestsWebApplicationFactory factory) 
+    public UpdateNote(NotesWebApplicationFactory factory) 
         : base(factory) { }
     
     [Fact]
     public async Task UpdateNote_WithValidContent_ShouldUpdateNote()
     {
         // Arrange
-        var addNoteRequest = new AddNoteRequest("initial content");
-        var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
+        var addNoteApiRequest = new AddNoteApiRequest("initial content");
+        var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteApiRequest);
         addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         
         var getResponseInitial =  await _client.GetAsync(_notesApiPath);
@@ -24,10 +24,10 @@ public class UpdateNote : NotesApiTestsBase
         var id =  notesInitial[0].Id;
         
         var updatedContent = "updated content";
-        var updateNoteDto = new UpdateNoteDto(updatedContent);
+        var updateNoteApiRequest = new UpdateNoteApiRequest(updatedContent);
         
         // Act
-        var response = await _client.PutAsJsonAsync($"{_notesApiPath}/{id}", updateNoteDto);
+        var response = await _client.PutAsJsonAsync($"{_notesApiPath}/{id}", updateNoteApiRequest);
         
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -46,7 +46,7 @@ public class UpdateNote : NotesApiTestsBase
     {
         // Arrange
         var initialContent = "initial content";
-        var addNoteRequest = new AddNoteRequest(initialContent);
+        var addNoteRequest = new AddNoteApiRequest(initialContent);
         var addResponse = await _client.PostAsJsonAsync(_notesApiPath, addNoteRequest);
         addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
         
@@ -55,7 +55,7 @@ public class UpdateNote : NotesApiTestsBase
         var id =  notesInitial[0].Id;
         
         var invalidContent = string.Empty;
-        var updateNoteDto = new UpdateNoteDto(invalidContent);
+        var updateNoteDto = new UpdateNoteApiRequest(invalidContent);
         
         // Act
         var response = await _client.PutAsJsonAsync($"{_notesApiPath}/{id}", updateNoteDto);
@@ -78,7 +78,7 @@ public class UpdateNote : NotesApiTestsBase
         // Arrange
         var id = Guid.NewGuid();
         var content = "content";
-        var updateNoteDto = new UpdateNoteDto(content);
+        var updateNoteDto = new UpdateNoteApiRequest(content);
         
         // Act
         var response = await _client.PutAsJsonAsync($"{_notesApiPath}/{id}", updateNoteDto);

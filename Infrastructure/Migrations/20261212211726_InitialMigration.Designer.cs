@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261208131201_UsersMigration")]
-partial class _20261208131201_UsersMigration
+[Migration("20261212211726_InitialMigration")]
+partial class _20261212211726_InitialMigration
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -40,6 +40,9 @@ partial class _20261208131201_UsersMigration
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
 
                 b.HasKey("Id");
 
