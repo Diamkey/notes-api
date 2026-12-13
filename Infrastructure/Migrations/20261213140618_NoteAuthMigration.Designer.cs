@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Infrastructure.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261212211726_InitialMigration")]
-partial class _20261212211726_InitialMigration
+[Migration("20261213140618_NoteAuthMigration")]
+partial class _20261213140618_NoteAuthMigration
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

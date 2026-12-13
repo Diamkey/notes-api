@@ -38,9 +38,7 @@ public class UsersController(IMediator mediator)
     [HttpPost]
     [Route("/connect/token")]
     [Consumes("application/x-www-form-urlencoded")]
-    public async Task<IActionResult> GetToken(
-        [FromBody] GetUserRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetToken(CancellationToken cancellationToken)
     {
         var openIddictServerRequest = HttpContext.GetOpenIddictServerRequest()
             ?? throw new InvalidOperationException("Invalid OpenIddict request context.");
@@ -48,6 +46,11 @@ public class UsersController(IMediator mediator)
         if (openIddictServerRequest.IsPasswordGrantType() is false)
             throw new InvalidOperationException("Invalid grant type.");
 
+        var username = openIddictServerRequest.Username
+            ?? throw new InvalidOperationException("Invalid username.");
+        var password = openIddictServerRequest.Password
+            ?? throw new InvalidOperationException("Invalid password.");
+        var request = new GetUserRequest(username, password);
         var user = await mediator.Send(request, cancellationToken);
 
         var claims = new List<Claim>
